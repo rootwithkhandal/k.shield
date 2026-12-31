@@ -193,10 +193,14 @@ class AndroidPlatform(context: Context) : BaseProbes, AdbProbes, ShizukuProbes, 
      * What adb granted right now, plus Shizuku while its shell is connected, plus root while it is
      * on and the root manager allowed the last shell.
      */
-    fun detectGrants(): Set<Grant> = grants.detect() + listOfNotNull(
-        Grant.SHIZUKU.takeIf { shizuku.isConnected },
-        Grant.ROOT.takeIf { root.granted },
-    )
+    fun detectGrants(): Set<Grant> = grants.detect() + if (PRIVILEGED_TIERS_ENABLED) {
+        listOfNotNull(
+            Grant.SHIZUKU.takeIf { shizuku.isConnected },
+            Grant.ROOT.takeIf { root.granted },
+        )
+    } else {
+        emptyList()
+    }
 
     /**
      * Starts the Shizuku shell when Shizuku allows it, and the root shell when root is on, so a scan
@@ -204,8 +208,12 @@ class AndroidPlatform(context: Context) : BaseProbes, AdbProbes, ShizukuProbes, 
      * asks the user: call it off the main thread, and [scanFinished] after the scan.
      */
     fun newScanContext(): ScanContext {
-        shizuku.connect()
-        androidPackages.magiskManager = if (root.open()) root.hiddenManagerPackage() else null
+        if (PRIVILEGED_TIERS_ENABLED) {
+            shizuku.connect()
+            androidPackages.magiskManager = if (root.open()) root.hiddenManagerPackage() else null
+        } else {
+            androidPackages.magiskManager = null
+        }
         return ScanContext(
             startedAt = ZonedDateTime.now(),
             sdkInt = Build.VERSION.SDK_INT,
@@ -230,6 +238,11 @@ class AndroidPlatform(context: Context) : BaseProbes, AdbProbes, ShizukuProbes, 
     override fun close() {
         shizuku.close()
         root.close()
+    }
+
+    companion object {
+        /** Disabled until a future release; keeps Shizuku and Root checks marked as Coming soon. */
+        const val PRIVILEGED_TIERS_ENABLED = false
     }
 }
 

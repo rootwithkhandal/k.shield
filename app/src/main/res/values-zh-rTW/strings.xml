@@ -501,4 +501,6 @@
     <string name="insights_network">被動網路暴露：%1$s/100</string>
     <string name="insights_remediation">修復佇列：%1$d 項輔助 · %2$d 項引導（唯讀）</string>
     <string name="insights_na">—</string>
+    <string name="tier_coming_soon">即將推出</string>
+    <string name="tier_coming_soon_body">此層級目前暫時停用，將於後續更新中強化並開放。基礎層級與 ADB 層級仍可完整使用。</string>
 </resources>

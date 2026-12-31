@@ -48,8 +48,8 @@ import com.khandal.kshield.app.platform.shizuku.ShizukuState
 import com.khandal.kshield.app.platform.shizuku.ShizukuStatus
 import com.khandal.kshield.app.ui.theme.StatusColors
 
-/** Whether a tier works on this phone right now, or can be set up. */
-enum class TierState { ACTIVE, AVAILABLE }
+/** Whether a tier works on this phone right now, can be set up, or is coming in a future update. */
+enum class TierState { ACTIVE, AVAILABLE, COMING_SOON }
 
 /**
  * Base is always active. The others are active once every grant their checks need is held,
@@ -57,6 +57,11 @@ enum class TierState { ACTIVE, AVAILABLE }
  */
 fun tierState(tier: Tier, grants: Set<Grant>, needed: Set<Grant>): TierState {
     if (tier == Tier.BASE) return TierState.ACTIVE
+    if ((tier == Tier.SHIZUKU || tier == Tier.ROOT) &&
+        !com.khandal.kshield.app.platform.AndroidPlatform.PRIVILEGED_TIERS_ENABLED
+    ) {
+        return TierState.COMING_SOON
+    }
     val capabilities = Capabilities(grants)
     return if (needed.isNotEmpty() && needed.all(capabilities::has)) TierState.ACTIVE else TierState.AVAILABLE
 }
@@ -90,8 +95,16 @@ fun TierCard(
         when (tier) {
             Tier.BASE -> Text(stringResource(R.string.tier_base_body), style = MaterialTheme.typography.bodyMedium)
             Tier.ADB -> AdbSetup(grants, needed, scanning, actions)
-            Tier.SHIZUKU -> ShizukuSetup(shizuku, scanning, actions)
-            Tier.ROOT -> RootSetup(root, scanning, actions)
+            Tier.SHIZUKU -> if (state == TierState.COMING_SOON) {
+                Text(stringResource(R.string.tier_coming_soon_body), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                ShizukuSetup(shizuku, scanning, actions)
+            }
+            Tier.ROOT -> if (state == TierState.COMING_SOON) {
+                Text(stringResource(R.string.tier_coming_soon_body), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                RootSetup(root, scanning, actions)
+            }
         }
     }
 }
@@ -103,6 +116,7 @@ fun TierStatePill(state: TierState) {
             when (state) {
                 TierState.ACTIVE -> R.string.tier_active
                 TierState.AVAILABLE -> R.string.tier_available
+                TierState.COMING_SOON -> R.string.tier_coming_soon
             },
         ),
         container = if (state == TierState.ACTIVE) {

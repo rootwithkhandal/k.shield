@@ -506,4 +506,6 @@
     <string name="insights_network">Passive network exposure: %1$s/100</string>
     <string name="insights_remediation">Remediation queue: %1$d assisted · %2$d guided (read-only)</string>
     <string name="insights_na">—</string>
+    <string name="tier_coming_soon">Coming soon</string>
+    <string name="tier_coming_soon_body">This tier is temporarily disabled while we harden it for a future update. Base and ADB tiers remain fully available.</string>
 </resources>

@@ -203,7 +203,7 @@ class KShieldViewModel(application: Application) : AndroidViewModel(application)
     /** Shizuku started or stopped, answered the permission request, or connected the shell. */
     private val onShizukuChanged: () -> Unit = {
         viewModelScope.launch {
-            if (!initialScanStarted) return@launch
+            if (!initialScanStarted || !com.khandal.kshield.app.platform.AndroidPlatform.PRIVILEGED_TIERS_ENABLED) return@launch
             val status = refreshShizuku()
             when (status.state) {
                 // Shizuku just became usable (started, or k.shield was allowed): scan so its checks run.
@@ -218,7 +218,8 @@ class KShieldViewModel(application: Application) : AndroidViewModel(application)
     }
 
     init {
-        platform.root.enabled = prefs.getBoolean(KEY_ROOT, false)
+        platform.root.enabled = com.khandal.kshield.app.platform.AndroidPlatform.PRIVILEGED_TIERS_ENABLED &&
+            prefs.getBoolean(KEY_ROOT, false)
         platform.shizuku.addListener(onShizukuChanged)
         viewModelScope.launch {
             ReportHistoryStore.history.filterNotNull().collect { history ->
@@ -351,6 +352,10 @@ class KShieldViewModel(application: Application) : AndroidViewModel(application)
 
     /** Shows Shizuku's dialog asking to allow k.shield; once allowed, k.shield scans again. */
     fun requestShizuku() {
+        if (!com.khandal.kshield.app.platform.AndroidPlatform.PRIVILEGED_TIERS_ENABLED) {
+            message(R.string.tier_coming_soon_body)
+            return
+        }
         viewModelScope.launch {
             val shown = withContext(Dispatchers.IO) { platform.shizuku.requestPermission() }
             if (!shown) message(R.string.shizuku_not_reachable)
@@ -359,6 +364,10 @@ class KShieldViewModel(application: Application) : AndroidViewModel(application)
 
     /** Turns the root tier on and scans, so the root manager asks the user. */
     fun enableRoot() {
+        if (!com.khandal.kshield.app.platform.AndroidPlatform.PRIVILEGED_TIERS_ENABLED) {
+            message(R.string.tier_coming_soon_body)
+            return
+        }
         prefs.edit().putBoolean(KEY_ROOT, true).apply()
         platform.root.enabled = true
         viewModelScope.launch {

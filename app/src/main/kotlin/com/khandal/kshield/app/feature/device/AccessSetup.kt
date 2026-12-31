@@ -81,10 +81,13 @@ internal fun AccessSetupCard(
                     for ((index, tier) in setupTiers.withIndex()) {
                         if (index > 0) HorizontalDivider()
                         val required = needed.getValue(tier)
-                        val active = tierState(tier, state.grants, required) == TierState.ACTIVE
+                        val currentTierState = tierState(tier, state.grants, required)
+                        val active = currentTierState == TierState.ACTIVE
+                        val comingSoon = currentTierState == TierState.COMING_SOON
                         val direct = active && state.grants.containsAll(required)
                         val name = stringResource(tier.labelRes)
                         val status = when {
+                            comingSoon -> stringResource(R.string.tier_coming_soon)
                             direct -> stringResource(R.string.tier_active)
                             active -> {
                                 val coveringTier = if (tier == Tier.ADB && Grant.SHIZUKU in state.grants) Tier.SHIZUKU else Tier.ROOT
@@ -93,7 +96,7 @@ internal fun AccessSetupCard(
                             checking -> stringResource(R.string.help_access_checking)
                             else -> stringResource(R.string.help_access_not_set_up)
                         }
-                        AccessTierRow(name, status, active, direct, stacked, { onSetup(tier) }, { onCatalog(tier) })
+                        AccessTierRow(name, status, active, direct, comingSoon, stacked, { onSetup(tier) }, { onCatalog(tier) })
                     }
                 }
             }
@@ -107,6 +110,7 @@ private fun AccessTierRow(
     status: String,
     active: Boolean,
     direct: Boolean,
+    comingSoon: Boolean,
     stacked: Boolean,
     onSetup: () -> Unit,
     onCatalog: () -> Unit,
@@ -114,7 +118,7 @@ private fun AccessTierRow(
     if (stacked) {
         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             AccessTierStatus(name, status, active)
-            AccessTierActions(name, direct, onSetup, onCatalog)
+            AccessTierActions(name, direct, comingSoon, onSetup, onCatalog)
         }
     } else {
         Row(
@@ -123,7 +127,7 @@ private fun AccessTierRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AccessTierStatus(name, status, active, Modifier.weight(1f))
-            AccessTierActions(name, direct, onSetup, onCatalog)
+            AccessTierActions(name, direct, comingSoon, onSetup, onCatalog)
         }
     }
 }
@@ -147,8 +151,14 @@ private fun AccessTierStatus(name: String, status: String, active: Boolean, modi
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccessTierActions(name: String, direct: Boolean, onSetup: () -> Unit, onCatalog: () -> Unit) {
-    val setup = stringResource(if (direct) R.string.help_access_manage else R.string.help_access_set_up)
+private fun AccessTierActions(name: String, direct: Boolean, comingSoon: Boolean, onSetup: () -> Unit, onCatalog: () -> Unit) {
+    val setup = stringResource(
+        when {
+            comingSoon -> R.string.tier_coming_soon
+            direct -> R.string.help_access_manage
+            else -> R.string.help_access_set_up
+        },
+    )
     val catalog = stringResource(R.string.help_access_catalog)
     val setupDescription = stringResource(R.string.help_access_action_description, setup, name)
     val catalogDescription = stringResource(R.string.help_access_action_description, catalog, name)
@@ -158,7 +168,7 @@ private fun AccessTierActions(name: String, direct: Boolean, onSetup: () -> Unit
         if (direct) {
             OutlinedButton(onClick = onSetup, modifier = setupModifier, contentPadding = padding) { Text(setup) }
         } else {
-            Button(onClick = onSetup, modifier = setupModifier, contentPadding = padding) { Text(setup) }
+            Button(onClick = onSetup, enabled = !comingSoon, modifier = setupModifier, contentPadding = padding) { Text(setup) }
         }
         OutlinedButton(
             onClick = onCatalog,

@@ -96,7 +96,7 @@ object ScheduledScans {
         val settings = ScheduleSettings(app)
         val platform = SharedPlatform.acquire(app)
         try {
-            platform.root.enabled = settings.rootEnabled
+            platform.root.enabled = com.khandal.kshield.app.platform.AndroidPlatform.PRIVILEGED_TIERS_ENABLED && settings.rootEnabled
             awaitShizuku(platform)
             val checks = allChecks(platform)
             val (scanContext, results) = SharedPlatform.scanLock.withLock {
