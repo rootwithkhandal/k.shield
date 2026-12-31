@@ -1,0 +1,31 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.cxx/
+.externalNativeBuild/
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+
+# Built APKs, bundles and signing sidecars belong in releases, never in git.
+*.apk
+*.aab
+*.idsig
+*.sha256
+
+# OS noise
+.DS_Store
+Thumbs.db
+.claude/
+CLAUDE.md
+AGENTS.md
+Knowledge-graph.md
+MEMORY.md
+tech-stack.md
+upgrades.md

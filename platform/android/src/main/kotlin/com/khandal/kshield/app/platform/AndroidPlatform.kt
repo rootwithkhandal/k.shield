@@ -1,0 +1,248 @@
+package com.khandal.kshield.app.platform
+
+import android.Manifest
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.SensorPrivacyManager
+import android.os.Build
+import android.os.Process
+import android.os.UserManager
+import android.service.textservice.SpellCheckerService
+import android.view.textservice.SpellCheckerSession
+import android.printservice.PrintService
+import com.khandal.kshield.app.checks.adb.AdbProbes
+import com.khandal.kshield.app.checks.adb.Dumpsys
+import com.khandal.kshield.app.checks.adb.HotspotDump
+import com.khandal.kshield.app.checks.adb.PrivacySensor
+import com.khandal.kshield.app.checks.base.AccessibilityProbe
+import com.khandal.kshield.app.checks.base.AppFootprintProbe
+import com.khandal.kshield.app.checks.base.AttestationProbe
+import com.khandal.kshield.app.checks.base.AutofillProbe
+import com.khandal.kshield.app.checks.base.BaseProbes
+import com.khandal.kshield.app.checks.base.BatteryProbe
+import com.khandal.kshield.app.checks.base.BiometricProbe
+import com.khandal.kshield.app.checks.base.BuildInfo
+import com.khandal.kshield.app.checks.base.CellularProbe
+import com.khandal.kshield.app.checks.base.CertificateStore
+import com.khandal.kshield.app.checks.base.DefaultAppsProbe
+import com.khandal.kshield.app.checks.base.DevicePolicy
+import com.khandal.kshield.app.checks.base.FileProbe
+import com.khandal.kshield.app.checks.base.InputMethodProbe
+import com.khandal.kshield.app.checks.base.Keyguard
+import com.khandal.kshield.app.checks.base.ModuleProbe
+import com.khandal.kshield.app.checks.base.NetworkProbe
+import com.khandal.kshield.app.checks.base.PackageDetailsProbe
+import com.khandal.kshield.app.checks.base.PackageInventory
+import com.khandal.kshield.app.checks.base.PermissionProbe
+import com.khandal.kshield.app.checks.base.ProfileProbe
+import com.khandal.kshield.app.checks.base.RadioProbe
+import com.khandal.kshield.app.checks.base.ShizukuServerProbe
+import com.khandal.kshield.app.checks.base.StorageProbe
+import com.khandal.kshield.app.checks.base.StrongBoxProbe
+import com.khandal.kshield.app.checks.base.SystemProperties
+import com.khandal.kshield.app.checks.base.SystemSettings
+import com.khandal.kshield.app.checks.base.TetheringProbe
+import com.khandal.kshield.app.checks.base.UsageHistoryProbe
+import com.khandal.kshield.app.checks.base.UptimeProbe
+import com.khandal.kshield.app.checks.base.UsbProbe
+import com.khandal.kshield.app.checks.base.WebViewProbe
+import com.khandal.kshield.app.checks.root.RootProbes
+import com.khandal.kshield.app.checks.shizuku.PrivilegedShell
+import com.khandal.kshield.app.checks.shizuku.ShizukuProbes
+import com.khandal.kshield.app.core.Capabilities
+import com.khandal.kshield.app.core.Evidence
+import com.khandal.kshield.app.core.Grant
+import com.khandal.kshield.app.core.Reading
+import com.khandal.kshield.app.core.ScanContext
+import com.khandal.kshield.app.core.Source
+import com.khandal.kshield.app.platform.root.RootShell
+import com.khandal.kshield.app.platform.shizuku.AndroidShizukuServer
+import com.khandal.kshield.app.platform.shizuku.ShizukuShell
+import java.time.ZonedDateTime
+
+/** Android implementations of the probes: the only code checks reach the framework through. */
+class AndroidPlatform(context: Context) : BaseProbes, AdbProbes, ShizukuProbes, RootProbes, AutoCloseable {
+    private val app = context.applicationContext
+    private val grants = AndroidGrants(app)
+
+    /** Shizuku's state, its permission request, and k.shield's read-only shell through it. */
+    val shizuku = ShizukuShell(app)
+
+    /** The opt-in root tier: a read-only root shell, opened only while a scan runs. */
+    override val root = RootShell(app)
+
+    private val shells = ShellRouter(shizuku, root)
+
+    override val settings: SystemSettings = ShellBackedSettings(AndroidSettings(app.contentResolver), shells)
+    override val keyguard: Keyguard = AndroidKeyguard(app)
+    override val build: BuildInfo = AndroidBuildInfo
+    private val androidPackages = AndroidPackages(app)
+    override val packages: PackageInventory = androidPackages
+    override fun hasBroadAppQuery(packageName: String) = app.packageManager.broadAppQuery(packageName)
+    private val devicePolicy = AndroidDevicePolicy(app, packages::label)
+    override val policy: DevicePolicy = devicePolicy
+    override fun familyLinkProfileOwner(): Reading<Boolean> = devicePolicy.familyLinkProfileOwner()
+    override val accessibility: AccessibilityProbe = AndroidAccessibility(app, packages::label)
+    override val network: NetworkProbe = AndroidNetwork(app)
+    override val certificates: CertificateStore = AndroidCertificates
+    private val androidRadios = AndroidRadios(app)
+    override val radios: RadioProbe = androidRadios
+    override fun connectedGattPeers(): Reading<Int> = androidRadios.connectedGattPeers()
+    override val inputMethods: InputMethodProbe = AndroidInputMethods(app, packages::label)
+    override val autofill: AutofillProbe = AndroidAutofill(app)
+    override val properties: SystemProperties = AndroidSystemProperties
+    override fun privilegedOemUnlockSwitch(): Reading<String?> = shells.oemUnlockSwitch()
+    override val files: FileProbe = AndroidFiles
+    override val attestation: AttestationProbe = AndroidAttestation
+    override val strongBox: StrongBoxProbe = AndroidStrongBox(app)
+    override val webView: WebViewProbe = AndroidWebView
+    private val androidPermissions = AndroidPermissions(app)
+    override val permissions: PermissionProbe = androidPermissions
+    override val defaultApps: DefaultAppsProbe = AndroidDefaultApps(app)
+    override val cellular: CellularProbe = AndroidCellular(app, shells)
+    override val uptime: UptimeProbe = AndroidUptime
+    override val storage: StorageProbe = AndroidStorage(app)
+    override val battery: BatteryProbe = AndroidBattery(app)
+    override val usb: UsbProbe = AndroidUsb(app)
+    override val biometrics: BiometricProbe = AndroidBiometrics(app)
+    override val packageDetails: PackageDetailsProbe = AndroidPackageDetails(app)
+    private val appFootprints = AndroidAppFootprint(app)
+    override val footprints: AppFootprintProbe = appFootprints
+    override val usageHistory: UsageHistoryProbe = AndroidUsageHistory(app, shells)
+    override val modules: ModuleProbe = AndroidModules(app)
+    override val shizukuServer: ShizukuServerProbe = AndroidShizukuServer(shizuku)
+    private val routedDumpsys = RoutedDumpsys(grants, shells)
+    override val dumpsys: Dumpsys = routedDumpsys
+    override fun androidSupervisionDump(): Reading<String> = routedDumpsys.dump("supervision")
+    override val samsungWifiSettings = settings.takeIf { Build.MANUFACTURER.equals("samsung", ignoreCase = true) }
+    override fun supportsPasspoint() = app.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_WIFI_PASSPOINT)
+    override fun usbDefaultFromShizuku(): Reading<String> = shizuku.usbDefault()
+    override fun usbDefaultFromRoot(): Reading<String> = root.usbDefault()
+    override fun hotspotConfigurationFromRoot(): Reading<HotspotDump.Hotspot> = root.hotspotConfiguration()
+    override fun canAddUsers(): Reading<Boolean> {
+        val source = Source("UserManager.supportsMultipleUsers() and DISALLOW_ADD_USER")
+        return probe(source) {
+            val users = app.getSystemService(UserManager::class.java)
+                ?: return@probe Reading.Unavailable("user service unavailable", source)
+            Reading.Value(UserManager.supportsMultipleUsers() && !users.hasUserRestriction(UserManager.DISALLOW_ADD_USER), source)
+        }
+    }
+
+    override fun isSpellCheckerAvailable(component: String): Reading<Boolean> {
+        val source = Source("PackageManager.queryIntentServices() for spell checkers")
+        return probe(source) {
+            val selected = ComponentName.unflattenFromString(component)
+                ?: return@probe Reading.Unavailable("invalid spell checker component", source)
+            val candidates = app.packageManager.queryIntentServices(
+                Intent(SpellCheckerService.SERVICE_INTERFACE).setPackage(selected.packageName),
+                PackageManager.GET_META_DATA,
+            )
+            Reading.Value(candidates.any { result ->
+                val service = result.serviceInfo
+                service != null && service.permission == Manifest.permission.BIND_TEXT_SERVICE &&
+                    service.metaData?.containsKey(SpellCheckerSession.SERVICE_META_DATA) == true &&
+                    ComponentName(service.packageName, service.name) == selected
+            }, source)
+        }
+    }
+
+    override fun supportedPrivacySensors(): Reading<Set<PrivacySensor>> {
+        val source = Source("SensorPrivacyManager.supportsSensorToggle()")
+        if (Build.VERSION.SDK_INT < 31) return Reading.Unsupported("requires Android 12", source)
+        return probe(source) {
+            val privacy = app.getSystemService(SensorPrivacyManager::class.java)
+                ?: return@probe Reading.Unsupported("sensor privacy service absent", source)
+            Reading.Value(PrivacySensor.entries.filterTo(mutableSetOf()) { privacy.supportsSensorToggle(it.id) }, source)
+        }
+    }
+
+    private val companionCache = ScanCache<Set<String>>()
+    override fun companionPackages(): Reading<Set<String>> = companionCache.get(shells::companionPackages)
+
+    override fun notificationCodeEvidence(listeners: List<String>): List<Evidence> {
+        val shell = shells.active()
+        val dumpsys = routedDumpsys.takeIf {
+            shell != null || grants.detect().containsAll(setOf(Grant.DUMP, Grant.PACKAGE_USAGE_STATS))
+        }
+        return notificationCodeEvidence(app.packageManager, listeners, dumpsys, ::companionPackages)
+    }
+
+    override fun hasPrintServices(): Reading<Boolean> {
+        val source = Source("PackageManager.queryIntentServices() for print plugins")
+        return probe(source) {
+            // QUERY_ALL_PACKAGES lets this see print plugins across the scanned profile.
+            val services = app.packageManager.queryIntentServices(
+                Intent(PrintService.SERVICE_INTERFACE),
+                PackageManager.MATCH_DIRECT_BOOT_AWARE or PackageManager.MATCH_DIRECT_BOOT_UNAWARE or
+                    PackageManager.MATCH_DISABLED_COMPONENTS,
+            )
+            Reading.Value(services.any { it.serviceInfo?.permission == Manifest.permission.BIND_PRINT_SERVICE }, source)
+        }
+    }
+
+    override val tethering: TetheringProbe = AndroidTethering(app, routedDumpsys)
+    override val profiles: ProfileProbe = AndroidProfiles(app, routedDumpsys)
+    override val shell: PrivilegedShell = shells
+
+    /** Not a check: feeds the permission overview on the Tools screen. */
+    val permissionAudit = AndroidPermissionAudit(app)
+
+    /**
+     * What adb granted right now, plus Shizuku while its shell is connected, plus root while it is
+     * on and the root manager allowed the last shell.
+     */
+    fun detectGrants(): Set<Grant> = grants.detect() + listOfNotNull(
+        Grant.SHIZUKU.takeIf { shizuku.isConnected },
+        Grant.ROOT.takeIf { root.granted },
+    )
+
+    /**
+     * Starts the Shizuku shell when Shizuku allows it, and the root shell when root is on, so a scan
+     * uses every tier available. Blocks while they start, up to half a minute while the root manager
+     * asks the user: call it off the main thread, and [scanFinished] after the scan.
+     */
+    fun newScanContext(): ScanContext {
+        shizuku.connect()
+        androidPackages.magiskManager = if (root.open()) root.hiddenManagerPackage() else null
+        return ScanContext(
+            startedAt = ZonedDateTime.now(),
+            sdkInt = Build.VERSION.SDK_INT,
+            capabilities = Capabilities(detectGrants().let { if (root.isReady) it else it - Grant.ROOT }),
+            appPackage = app.packageName,
+            appUid = Process.myUid(),
+        )
+    }
+
+    /** Ends the root shell, which is open only while a scan runs, and drops what the scan kept. */
+    fun scanFinished() {
+        routedDumpsys.clear()
+        androidPackages.clearCache()
+        appFootprints.clearCache()
+        androidPermissions.clearCache()
+        devicePolicy.clearCache()
+        companionCache.clear()
+        root.close()
+    }
+
+    /** Stops the Shizuku and root shells. */
+    override fun close() {
+        shizuku.close()
+        root.close()
+    }
+}
+
+/** Runs one framework call and turns any failure into a [Reading] instead of an exception. */
+internal inline fun <T> probe(source: Source, call: () -> Reading<T>): Reading<T> =
+    try {
+        call()
+    } catch (e: SecurityException) {
+        // e.g. a hidden Settings key read by an app targeting API 31+
+        Reading.Unavailable("access denied: ${e.message}", source)
+    } catch (e: LinkageError) {
+        // the method is missing from this device's framework build
+        Reading.Unsupported("${e.javaClass.simpleName}: ${e.message}", source)
+    } catch (e: Exception) {
+        Reading.Unavailable("${e.javaClass.simpleName}: ${e.message}", source)
+    }

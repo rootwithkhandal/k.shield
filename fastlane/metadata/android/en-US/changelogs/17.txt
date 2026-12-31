@@ -1,0 +1,1 @@
+First public release: 54 read-only checks in four tiers (base, ADB, Shizuku, root), from bootloader lock and patch levels to 2G, SIM PIN, proxies and special app access; a 0–100 score with search, filters and muting; Markdown and JSON reports that hide personal details by default.
