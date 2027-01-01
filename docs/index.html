@@ -174,9 +174,9 @@
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 500;
-      color: var(--accent-sage);
+      color: var(--status-warning);
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid rgba(222, 192, 139, 0.35);
       border-radius: var(--radius-xs);
       padding: 4px 10px;
       margin-bottom: 20px;
@@ -185,7 +185,7 @@
     .status-dot {
       width: 6px;
       height: 6px;
-      background-color: var(--status-success);
+      background-color: var(--status-warning);
       border-radius: var(--radius-xs);
       display: inline-block;
     }
@@ -620,17 +620,20 @@
           <div>
             <div class="eyebrow">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>GPL-3.0-or-later / com.khandal.kshield.app / v1.6.1</span>
+              <span>Status: Coming soon / Early beta testing / v1.6.1</span>
             </div>
             <h1>Offline Android security &amp; privacy auditing.</h1>
             <p class="hero-lead">
               k.shield inspects device configuration, app privileges, network settings, and integrity signals directly on Android 8.0+. Read-only, zero INTERNET permission, no telemetry, and verifiable evidence behind every result.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="https://github.com/rootwithkhandal/kshield/releases">Download Release</a>
-              <a class="btn btn-secondary" href="https://github.com/rootwithkhandal/kshield">Source on GitHub</a>
+              <a class="btn btn-primary" href="https://github.com/rootwithkhandal/kshield">Source on GitHub</a>
+              <a class="btn btn-secondary" href="https://github.com/rootwithkhandal/kshield/releases">Releases (Coming soon)</a>
               <a class="btn btn-ghost" href="https://khandal.tech/">Portfolio: khandal.tech</a>
             </div>
+            <p style="margin: 14px 0 0; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">
+              Current status: Early beta testing on physical devices. Public release coming soon.
+            </p>
           </div>
           <div class="hero-mark" aria-hidden="true">
             <img src="assets/kshield-logo.jpg" alt="">
