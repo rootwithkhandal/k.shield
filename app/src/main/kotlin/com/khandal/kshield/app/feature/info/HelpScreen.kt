@@ -66,7 +66,6 @@ fun HelpScreen(
     onTierSetup: (Tier) -> Unit,
     onMutedChecks: () -> Unit,
     onTrustedApps: () -> Unit,
-    onAppIcon: () -> Unit,
     onTheme: () -> Unit,
 ) {
     LazyColumn(
@@ -106,12 +105,6 @@ fun HelpScreen(
                         )
                     }
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HelpShortcut(
-                            label = stringResource(R.string.menu_app_icon),
-                            icon = Icons.Rounded.Apps,
-                            onClick = onAppIcon,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
                         HelpShortcut(
                             label = stringResource(R.string.menu_theme),
                             icon = Icons.Rounded.Palette,

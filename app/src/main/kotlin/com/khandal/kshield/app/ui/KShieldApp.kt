@@ -106,7 +106,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.khandal.kshield.app.AppIcon
 import com.khandal.kshield.app.R
 import com.khandal.kshield.app.ReportFormat
 import com.khandal.kshield.app.UiState
@@ -132,9 +131,6 @@ interface AppActions {
     fun refreshTools()
     fun setThemeMode(mode: ThemeMode)
     fun setAccent(accent: ThemeAccent)
-
-    /** Switches the launcher icon. */
-    fun setAppIcon(icon: AppIcon)
 
     /** A muted check still runs and shows its result, but the score and counts leave it out. */
     fun setMuted(checkId: String, muted: Boolean)
@@ -269,7 +265,6 @@ fun KShieldApp(
     catalog: List<CheckSpec>,
     themeMode: ThemeMode,
     accent: ThemeAccent,
-    appIcon: AppIcon,
     appVersion: String,
     messages: Flow<String>,
     actions: AppActions,
@@ -292,7 +287,6 @@ fun KShieldApp(
     // Kept while the catalog is closed, so it fades out and reopens on the same tab.
     var catalogTier by rememberSaveable { mutableStateOf(Tier.BASE) }
     var showTheme by rememberSaveable { mutableStateOf(false) }
-    var showAppIcon by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val tabStates = rememberSaveableStateHolder()
 
@@ -394,7 +388,6 @@ fun KShieldApp(
                     actions = actions,
                     onHelp = { tab = Tab.HELP },
                     onTheme = { showTheme = true },
-                    onAppIcon = { showAppIcon = true },
                     onAbout = { showAbout = true },
                     onCatalog = { openCatalog(null, false) },
                     onTrusted = { showTrusted = true },
@@ -557,7 +550,6 @@ fun KShieldApp(
                                 onTierSetup = { setupTier = it },
                                 onMutedChecks = { showChecks(CheckFilter.MUTED, null) },
                                 onTrustedApps = { showTrusted = true },
-                                onAppIcon = { showAppIcon = true },
                                 onTheme = { showTheme = true },
                             )
                         }
@@ -578,10 +570,6 @@ fun KShieldApp(
         )
     }
 
-    if (showAppIcon) {
-        AppIconDialog(selected = appIcon, onSelect = actions::setAppIcon, onDismiss = { showAppIcon = false })
-    }
-
     state.whatsNew?.let { notes ->
         WhatsNewDialog(version = appVersion, notes = notes, onDismiss = actions::dismissWhatsNew)
     }
@@ -596,7 +584,6 @@ private fun MainTopBar(
     actions: AppActions,
     onHelp: () -> Unit,
     onTheme: () -> Unit,
-    onAppIcon: () -> Unit,
     onAbout: () -> Unit,
     onCatalog: () -> Unit,
     onTrusted: () -> Unit,
@@ -610,7 +597,12 @@ private fun MainTopBar(
         ),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Image(KShieldLogo, contentDescription = null, modifier = Modifier.size(30.dp))
+                Image(
+                    painterResource(R.drawable.ic_kshield_logo),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(30.dp).clip(CircleShape),
+                )
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
@@ -662,10 +654,6 @@ private fun MainTopBar(
                     MenuItem(R.string.menu_theme, Icons.Rounded.Palette) {
                         menuOpen = false
                         onTheme()
-                    }
-                    MenuItem(R.string.menu_app_icon, Icons.Rounded.Apps) {
-                        menuOpen = false
-                        onAppIcon()
                     }
                     MenuItem(R.string.menu_help, Icons.AutoMirrored.Rounded.Help) {
                         menuOpen = false
@@ -826,97 +814,4 @@ private fun WhatsNewDialog(version: String, notes: String, onDismiss: () -> Unit
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.whats_new_ok)) } },
     )
-}
-
-/** Stays open on a pick, like the theme dialog; the launcher updates behind it. */
-@Composable
-private fun AppIconDialog(selected: AppIcon, onSelect: (AppIcon) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.Apps, contentDescription = null) },
-        title = { Text(stringResource(R.string.menu_app_icon)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Column(Modifier.selectableGroup()) {
-                    for (row in AppIcon.entries.chunked(SWATCHES_PER_ROW)) {
-                        Row(Modifier.fillMaxWidth()) {
-                            for (item in row) {
-                                AppIconChoice(
-                                    icon = item,
-                                    selected = item == selected,
-                                    onClick = { onSelect(item) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            repeat(SWATCHES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    stringResource(R.string.app_icon_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close)) } },
-    )
-}
-
-/** An icon as a round launcher shows it, with its name; the picked one has a ring and a tick. */
-@Composable
-private fun AppIconChoice(icon: AppIcon, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.small)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val ring = if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier
-        Box(modifier = Modifier.size(64.dp).then(ring), contentAlignment = Alignment.Center) {
-            LauncherIcon(icon.foregroundRes, size = 52.dp)
-            if (selected) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(20.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Rounded.Check,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            stringResource(icon.labelRes),
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/**
- * The two layers of an adaptive icon, cut to a circle. Layers are 108 units across but launchers
- * show only the middle 72, so each is drawn 1.5 times [size] and the circle crops the rest.
- */
-@Composable
-private fun LauncherIcon(foregroundRes: Int, size: Dp) {
-    Box(modifier = Modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
-        Image(
-            painterResource(foregroundRes),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
 }

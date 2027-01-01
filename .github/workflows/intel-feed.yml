@@ -1,0 +1,44 @@
+name: Daily signed intel feed
+
+on:
+  schedule:
+    # 04:00 UTC daily
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install signing dependency
+        run: python -m pip install --upgrade cryptography
+
+      - name: Self-test builder
+        run: python ci/build-intel-bundle.py --self-test
+
+      - name: Build and sign latest.json
+        env:
+          INTEL_SIGNING_KEY_PEM: ${{ secrets.INTEL_SIGNING_KEY_PEM }}
+          INTEL_SIGNER_KEY_ID: ${{ vars.INTEL_SIGNER_KEY_ID || 'kshield-intel-1' }}
+        run: |
+          if [ -z "$INTEL_SIGNING_KEY_PEM" ]; then
+            echo "::error::Set the INTEL_SIGNING_KEY_PEM repository secret to your ECDSA P-256 private key PEM"
+            exit 1
+          fi
+          python ci/build-intel-bundle.py --out dist/intel/latest.json --sequence "${{ github.run_number }}"
+
+      - name: Upload signed intel bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kshield-intel-latest
+          path: dist/intel/latest.json
+          retention-days: 14

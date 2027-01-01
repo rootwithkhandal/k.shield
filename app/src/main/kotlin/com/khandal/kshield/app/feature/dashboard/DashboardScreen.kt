@@ -49,6 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -206,7 +208,12 @@ private fun HeroCard(state: UiState, issueCount: Int, onScan: () -> Unit, onShow
                 // like a score, and sat near the end while the slowest checks finished.
                 RingGauge(fraction = if (firstScan) null else (index?.score ?: 0) / 100f, color = color) {
                     if (firstScan) {
-                        Image(KShieldLogo, contentDescription = null, modifier = Modifier.size(72.dp))
+                        Image(
+                            painterResource(R.drawable.ic_kshield_logo),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(72.dp).clip(CircleShape),
+                        )
                     } else {
                         val score = index?.score
                         val shown by animateIntAsState(score ?: 0, animationSpec = tween(1100), label = "score")

@@ -11,7 +11,12 @@ captures/
 *.keystore
 *.p12
 *.pfx
+*.pem
 keystore.properties
+
+# Python cache
+__pycache__/
+*.pyc
 
 # Built APKs, bundles and signing sidecars belong in releases, never in git.
 *.apk
@@ -29,3 +34,4 @@ Knowledge-graph.md
 MEMORY.md
 tech-stack.md
 upgrades.md
+design-web.md

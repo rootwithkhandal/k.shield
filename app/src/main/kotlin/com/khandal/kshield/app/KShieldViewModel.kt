@@ -173,12 +173,6 @@ class KShieldViewModel(application: Application) : AndroidViewModel(application)
     private val _accent = MutableStateFlow(readAccent())
     val accent: StateFlow<ThemeAccent> = _accent.asStateFlow()
 
-    // Read from the package manager, not saved: the enabled launcher entry is the setting itself.
-    private val _appIcon = MutableStateFlow(AppIcon.current(application))
-    val appIcon: StateFlow<AppIcon> = _appIcon.asStateFlow()
-
-    /** One icon switch at a time. */
-    private val appIconLock = Mutex()
     private val trustLock = Mutex()
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
@@ -641,22 +635,6 @@ class KShieldViewModel(application: Application) : AndroidViewModel(application)
     fun setAccent(accent: ThemeAccent) {
         prefs.edit().putString(KEY_ACCENT, accent.name).apply()
         _accent.value = accent
-    }
-
-    /** Switches the launcher icon; the launcher may take a few seconds to show it. */
-    fun setAppIcon(icon: AppIcon) {
-        if (icon == _appIcon.value) return
-        _appIcon.value = icon
-        val app = getApplication<Application>()
-        viewModelScope.launch(Dispatchers.IO) {
-            appIconLock.withLock {
-                // Quick taps may get here out of order, so each switch applies the latest pick.
-                if (!AppIcon.apply(app, _appIcon.value)) {
-                    _appIcon.value = AppIcon.current(app)
-                    message(R.string.app_icon_failed)
-                }
-            }
-        }
     }
 
     /** The last finished scan as a report, or null before the first one finishes. */

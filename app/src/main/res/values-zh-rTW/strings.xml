@@ -19,7 +19,6 @@
     <string name="personal_hidden">報告將排除 IP 位址、DNS 與代理伺服器以及信任的電腦。</string>
     <string name="personal_included">報告將包含 IP 位址、DNS 與代理伺服器以及信任的電腦。</string>
     <string name="menu_theme">主題</string>
-    <string name="menu_app_icon">應用程式圖示</string>
     <string name="menu_help">說明</string>
     <string name="menu_about">關於</string>
 
@@ -34,14 +33,6 @@
     <string name="accent_pink">粉紅色</string>
     <string name="accent_graphite">石墨黑</string>
     <string name="accent_wallpaper">桌布主題色</string>
-    <string name="app_icon_default">預設</string>
-    <string name="app_icon_sombrero">墨西哥寬邊帽</string>
-    <string name="app_icon_glasses">眼鏡</string>
-    <string name="app_icon_eyepatch">海盜眼罩</string>
-    <string name="app_icon_cowboy">牛仔帽</string>
-    <string name="app_icon_blonde">金髮</string>
-    <string name="app_icon_note">主螢幕啟動器可能需要幾秒鐘才能顯示新圖示，且可能會暫時將其從主螢幕上移除。</string>
-    <string name="app_icon_failed">無法更換應用程式圖示。</string>
     <string name="dialog_close">關閉</string>
     <string name="about_title">關於 k.shield</string>
     <string name="about_version">版本 %1$s</string>

@@ -54,8 +54,8 @@ Most checks need nothing. More access unlocks more checks; each tier also runs t
 | ------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Base    | none                                                    | everything public Android APIs can read                                                                                                                                                                                      |
 | ADB     | two grants from a computer, once                        | `dumpsys` checks: special app access, Smart Lock, background camera, microphone and location use, Wi-Fi privacy, hotspot security, call forwarding                                                                           |
-| Shizuku | the [Shizuku](https://github.com/RikkaApps/Shizuku) app | settings Android hides from apps: SELinux, SIM PIN, always-on VPN lockdown, passkey providers, mobile network encryption                                                                                                     |
-| Root    | opt-in switch in the app                                | computers authorized for ADB, Wi-Fi access points approved for wireless debugging, apps with root, root modules, ASLR, permissive SELinux domains, apps listening on the network, premium SMS access, Quick Share visibility |
+| Shizuku | *Coming soon* — temporarily disabled (`PRIVILEGED_TIERS_ENABLED = false`) | settings Android hides from apps: SELinux, SIM PIN, always-on VPN lockdown, passkey providers, mobile network encryption                                                                                                     |
+| Root    | *Coming soon* — temporarily disabled (`PRIVILEGED_TIERS_ENABLED = false`) | computers authorized for ADB, Wi-Fi access points approved for wireless debugging, apps with root, root modules, ASLR, permissive SELinux domains, apps listening on the network, premium SMS access, Quick Share visibility |
 
 **⋮ › Check catalog** shows which tiers are active and how to set up the rest. Shizuku and root run
 only a fixed set of read-only commands, and root stays off until you turn it on.
@@ -93,6 +93,9 @@ Tap Scan again, then turn USB debugging off. The grants survive reboots; `pm rev
   capability anomaly profiles, posture drift timelines, SHA-256 report integrity envelopes,
   offline `SHA256withECDSA` (P-256) signed threat-intel bundle verification, and safe declarative
   check predicates — all strictly read-only and zero-`INTERNET`.
+- **Coming soon (v2):** optional static signed threat-intelligence feed (`latest.json`, plain `GET`
+  only, zero data uploaded, zero API keys in the APK, verified with `SHA256withECDSA` P-256). See
+  [docs/v2-intel-feed.md](docs/v2-intel-feed.md).
 - **Scheduled scans** (Reports tab, off by default) run about daily or weekly and can notify you of
   what got worse or got fixed, including additional apps flagged at the same severity. Comparisons
   keep the last status, severity and private per-app tokens (`AndroidKeyStore`-backed `HmacSHA256`).
@@ -114,11 +117,19 @@ variables, and builds an unsigned APK without them, as F-Droid expects.
 
 - [docs/CHECKS.md](docs/CHECKS.md): every check and when it fails
 - [docs/DESIGN.md](docs/DESIGN.md): how it works, and what Android allows
+- [docs/ARCHITECTURE-DESIGN.md](docs/ARCHITECTURE-DESIGN.md): module layout and architecture overview
+- [docs/UI-DESIGN-SYSTEM.md](docs/UI-DESIGN-SYSTEM.md): Hyperbox UI design tokens reference
+- [docs/Testing.md](docs/Testing.md): 7-day primary-phone testing guide
+- [docs/publish-to-googleplaystore.md](docs/publish-to-googleplaystore.md): Google Play Store publishing checklist
+- [docs/v2-intel-feed.md](docs/v2-intel-feed.md): v2 static signed threat-intelligence feed (Coming soon)
+- [docs/flaws.md](docs/flaws.md): internal audit findings and fix status
+- [docs/RELEASING.md](docs/RELEASING.md): release process
 - [CONTRIBUTING.md](CONTRIBUTING.md): report a wrong result, translate, add a check
 - [SECURITY.md](SECURITY.md): report a vulnerability privately
-- [k.shield 1.0.0 Play Protect warning and follow-up](https://github.com/rootwithkhandal/kshield/issues/17)
 
 ## Credits and license
 
 k.shield is GPL-3.0-or-later ([LICENSE](LICENSE)), by khandal ·
 <https://khandal.tech/> · <https://github.com/rootwithkhandal> · [contact@khandal.tech](mailto:contact@khandal.tech).
+
+Inspired by [github.com/capitan0n/droynis](https://github.com/capitan0n/droynis).

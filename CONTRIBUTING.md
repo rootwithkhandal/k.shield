@@ -37,7 +37,8 @@ You need JDK 21 and the Android SDK (compileSdk 37).
 
 Check logic lives in plain Kotlin modules (`core/`, `checks/`) and is tested with fake probes, no
 emulator needed. Only `platform/android` calls the Android framework. [docs/DESIGN.md](docs/DESIGN.md)
-explains the layout and why.
+and [docs/ARCHITECTURE-DESIGN.md](docs/ARCHITECTURE-DESIGN.md) explain the layout and why. Note that
+Shizuku and Root tiers are currently disabled as Coming soon (`AndroidPlatform.PRIVILEGED_TIERS_ENABLED = false`).
 
 ## Rules every check follows
 

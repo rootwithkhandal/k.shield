@@ -100,7 +100,6 @@ class KShieldActivity : ComponentActivity(), AppActions {
             }
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val accent by viewModel.accent.collectAsStateWithLifecycle()
-            val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -123,7 +122,6 @@ class KShieldActivity : ComponentActivity(), AppActions {
                     catalog = viewModel.catalog,
                     themeMode = themeMode,
                     accent = accent,
-                    appIcon = appIcon,
                     appVersion = BuildConfig.VERSION_NAME,
                     messages = viewModel.messages,
                     actions = this,
@@ -167,8 +165,6 @@ class KShieldActivity : ComponentActivity(), AppActions {
     override fun setThemeMode(mode: ThemeMode) = viewModel.setThemeMode(mode)
 
     override fun setAccent(accent: ThemeAccent) = viewModel.setAccent(accent)
-
-    override fun setAppIcon(icon: AppIcon) = viewModel.setAppIcon(icon)
 
     override fun setMuted(checkId: String, muted: Boolean) = viewModel.setMuted(checkId, muted)
 

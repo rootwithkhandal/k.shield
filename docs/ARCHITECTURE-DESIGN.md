@@ -26,12 +26,6 @@ checks/
   shizuku/      (:checks-shizuku)   Pure JVM — 10 Shizuku-tier checks & probes
   root/         (:checks-root)      Pure JVM — 15 Root-tier checks & probes
 
-engine/
-  risk/         (:engine-risk)      Pure JVM — Contextual risk scoring & cross-check correlation (Upgrade #1)
-  graph/        (:engine-graph)     Pure JVM — Attack-surface exposure graph & attack paths (Upgrade #2)
-  app-intel/    (:engine-app-intel) Pure JVM — App risk profiles & permission correlation (Upgrade #3)
-  baseline/     (:engine-baseline)  Pure JVM — Security baselines & compliance evaluation (Upgrade #4)
-
 platform/
   android/      (:platform-android) Android library — framework probes, ShellRouter, RoutedDumpsys, Shizuku, Root
 
@@ -40,15 +34,15 @@ app/            (:app)              Android application — Compose M3 UI organi
     KShieldActivity.kt
     KShieldViewModel.kt
     SharedPlatform.kt
-    AppIcon.kt, AppInfo.kt, AppTrust.kt, WhatsNew.kt
+    AppInfo.kt, AppTrust.kt, WhatsNew.kt
     history/                        ReportHistory, ReportHistoryStore, SavedReportExport
     schedule/                       ScheduledScans, ScheduledScanService, ScheduleSettings, ScanHistory, ScanSnapshot, ScanNotifier
-    ui/                             Shared shell (KShieldApp, KShieldLogo, Components, Presentation, theme/)
+    ui/                             Shared shell (KShieldApp, Components, Presentation, theme/)
     feature/
       dashboard/                    DashboardScreen
       checks/                       ChecksScreen, CheckDetailScreen, CheckSearch, CatalogScreen
       device/                       DeviceScreen, PrivilegeTiersCard, AccessSetup
-      reports/                      ReportsScreen, ReportHistoryCard
+      reports/                      ReportsScreen, ReportHistoryCard, SecurityInsightsCard
       review/                       AppsToReviewScreen, TrustedAppsScreen, AppTrustActions
       info/                         AboutScreen, HelpScreen
 ```

@@ -129,7 +129,7 @@ Google Play requires **`.aab`**, not `.apk`.
   3. Opening **Apps to review** / **Device → Permissions** showing why broad package visibility is core functionality.
 - **Backup plan if Play rejects `QUERY_ALL_PACKAGES`:**
   1. Appeal once pointing to zero `INTERNET` permission + your video.
-  2. If permanently denied, publish `k.shield` on **F-Droid**, **GitHub Releases**, **Obtainium**, and **OpenAPK** (already configured in `fastlane/` and `README.md`!).
+  2. If permanently denied, publish `k.shield` on **F-Droid**, **GitHub Releases**, **Obtainium**, and **OpenAPK** (already configured in `fastlane/` and [`README.md`](../README.md)!).
 
 *(Also check `POST_NOTIFICATIONS` / `BLUETOOTH_CONNECT`: both are optional runtime grants requested only when the user enables scheduled-scan notifications or manually grants Bluetooth access in App info — state that in reviewer notes if asked.)*
 
@@ -160,7 +160,7 @@ Google Play requires **`.aab`**, not `.apk`.
 - [ ] Verify the live Play listing installs cleanly and matches your screenshots/descriptions.
 - [ ] Check **Android Vitals** and **Pre-launch report** (Play automatically tests your `.aab` on virtual/physical devices and flags crashes, accessibility issues, and warnings).
 - [ ] Save the Play-generated R8 `mapping.txt` (`app/build/outputs/mapping/release/mapping.txt`) — Play Console lets you upload it automatically or manually to deobfuscate crash stack traces.
-- [ ] Keep [README.md](README.md) accurate: mention that Play Store builds are signed with Google Play App Signing (cannot be cross-updated with F-Droid or GitHub APK builds without uninstalling first).
+- [ ] Keep [README.md](../README.md) accurate: mention that Play Store builds are signed with Google Play App Signing (cannot be cross-updated with F-Droid or GitHub APK builds without uninstalling first).
 - [ ] Whenever you later re-enable **Shizuku** / **Root** (`PRIVILEGED_TIERS_ENABLED = true`), bump `versionCode`/`versionName`, re-verify `ci/release-permissions.txt`, and update your Play Store "What's new" and reviewer notes.
 
 ---
