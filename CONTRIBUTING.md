@@ -10,7 +10,7 @@ Security problems go to [SECURITY.md](SECURITY.md), not to a public issue.
 
 ## Report a wrong result
 
-Use the [Wrong result](https://github.com/rootwithkhandal/kshield/issues/new?template=wrong-result.yml)
+Use the [Wrong result](https://github.com/rootwithkhandal/k.shield/issues/new?template=wrong-result.yml)
 issue form. It helps most with:
 
 - the check id (shown on the check's page, e.g. `ACCS-2020`),

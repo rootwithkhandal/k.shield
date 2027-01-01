@@ -32,15 +32,15 @@ Android 8.0 or later.
 | Source                                                                                                                                                                                                                                                                                                                                 |                                                                                        |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60">](https://f-droid.org/en/packages/com.khandal.kshield.app/)                                                                                                                                                                       | Built by F-Droid from the tagged source; can arrive a few days after a release.        |
-| [<img src="art/badge_obtainium.png" alt="Get it on Obtainium" height="60">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.khandal.kshield.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Frootwithkhandal%2Fkshield%22%2C%22author%22%3A%22rootwithkhandal%22%2C%22name%22%3A%22k.shield%22%7D) | Installs each GitHub release directly. Pre-releases only with **Include prereleases**. |
+| [<img src="art/badge_obtainium.png" alt="Get it on Obtainium" height="60">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.khandal.kshield.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Frootwithkhandal%2Fk.shield%22%2C%22author%22%3A%22rootwithkhandal%22%2C%22name%22%3A%22k.shield%22%7D) | Installs each GitHub release directly. Pre-releases only with **Include prereleases**. |
 | [<img src="art/badge_openapk.png" alt="Get it on OpenAPK" height="60">](https://www.openapk.net/kshield/com.khandal.kshield.app/)                                                                                                                                                                                                      | Download the official k.shield APK via OpenAPK.                                        |
-| [<img src="art/badge_github_releases.png" alt="Get it from GitHub Releases" height="60">](https://github.com/rootwithkhandal/kshield/releases)                                                                                                                                                                                         | The APK, with a checksum and a GitHub build attestation.                               |
+| [<img src="art/badge_github_releases.png" alt="Get it from GitHub Releases" height="60">](https://github.com/rootwithkhandal/k.shield/releases)                                                                                                                                                                                         | The APK, with a checksum and a GitHub build attestation.                               |
 
 To verify a GitHub download:
 
 ```sh
 sha256sum -c kshield-<version>.apk.sha256
-gh attestation verify kshield-<version>.apk --repo rootwithkhandal/kshield
+gh attestation verify kshield-<version>.apk --repo rootwithkhandal/k.shield
 ```
 
 Each release lists the signing certificate's SHA-256. Check it on first install (for example with

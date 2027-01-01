@@ -9,7 +9,7 @@ object AppInfo {
     const val PROFILE = "https://github.com/rootwithkhandal"
 
     /** The source code, for the Source code row. */
-    const val REPOSITORY = "https://github.com/rootwithkhandal/kshield"
+    const val REPOSITORY = "https://github.com/rootwithkhandal/k.shield"
     const val WEBSITE = "https://kshield.khandal.tech/"
     const val FEEDBACK_EMAIL = "contact@khandal.tech"
 
